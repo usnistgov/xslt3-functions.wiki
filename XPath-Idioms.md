@@ -1,0 +1,63 @@
+Some examples of XPath 3.1 idioms
+
+For reference:
+
+- [XPath 3.1 W3C Recommendation](https://www.w3.org/TR/xpath-31/)
+- [Saxon 12 XPath documentation](https://www.saxonica.com/html/documentation12/expressions/index.html)
+
+## Path expression as conditional
+
+XPath doesn't have a simple (`if ... then`), only an `if ... then ... else` - but it often doesn't need one.
+
+Consider the expression `if (exists(@attr)) then 'value' else ()`. This is the same as `@attr/'value'`, which returns a string ("value") only when an attribute `@attr` is found.
+
+This works because the last step of a path does not have to return a node. Sequences of any type of data object including strings can be produced by a path. Since values cannot provide evaluation context for subsequent steps, they must be at the end of the path.
+
+## Path expression contraction
+
+Similarly, `if (exists(@attr)) then concat(@attr,'_value') else ()` can be contracted to `@attr/concat(.,'_value')` or `@attr/(. || '_value')` using the string concatenation operator `||`.
+
+A somewhat different result comes back from `(@attr,'value') => string-join('_')`. This expression returns plain `'value'` if no `@attr` is available.
+
+## Positional filter on sequence for fallback logic
+
+`(path,'fallback')[1]` selects the first node selected by `path`, or the string `'fallback'` when the path `path` fails.
+
+This is because `($seq1,seq2)[1]` returns the first item in `$seq1`, or in `$seq2` only when `$seq1` is empty.
+
+So `(@att,'value')[1]` returns `@att` when such a node is available (in the evaluation context), `'value'` (a string) when not.
+
+## New operators
+
+XPath 1.0 did not have any of these operators:
+
+- `||` - string concatenation
+- `!` - mapping operator (sequence items)
+- `=>` ('arrow operator') - applies functions to sequences
+- `?` lookup operator for maps and arrays
+
+### Type-safe comparisons
+
+Also, comparison operators `eq`, `le` (less-than-or-equal), `gt` (greater-than) are now available as alternatives to `=`, `<=` and the rest.
+
+The old XPath 1.0 comparators still work, supporting both implicit type casting (so `'1'=1` is true), and 'existential quantification' over sequences, so that `1=(1,10,100)` is also true.
+
+Because the new operators can only work on singletons, and require data types for comparison, they provide better protection against bugs in your code (due to incorrect assumptions around paths and data structures), some of which are hard to find.
+
+### Filtering sequences
+
+In XPath 3.1, the filter expression `[expr]` can be used on any sequence, not only on sequences of nodes.
+
+For example, if `$stamping` is bound to a Boolean value, `current-date()[$stamping]` returns a string with the current date when `$stamping` is true, but an empty sequence otherwise.  Keep in mind that the context of evaluation is each sequence member being filtered.
+
+## Workarounds for XPath gotchas
+
+### `//` operator bah
+
+As defined in XPath, the `//` operator doesn't always work the way it is expected, reaching descendant nodes. For example, `//e[1]` in XPath does not return a single `e` element except in documents where `e` elements appear only in one place.
+
+If confused about this, consider using the descendant axis instead: `/descendant::e[1]`.
+
+The difference is a little easier to see if `//e` is expanded into an equivalent expression: `/descendant-or-self::*/child::e[last()]`. From this variant it can be seen that the filter expression `[1]` (equivalent to `[position() eq 1]`) operates not on the collection of `e` elements in the document as a whole, but rather on each set of *child* `e` elements, as appearing in their parents. Accordingly the expression returns as many `e` elements as there are *parents* of `e` elements in the document, each parent then bringing back its `child::e[1]`.
+
+---
