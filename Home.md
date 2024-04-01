@@ -12,8 +12,8 @@ Nothing here is likely to be complete, except provisionally. Cross-checking is i
 
 1990s-style we offer links to similar initiatives.
 
-- (FXSL -- the Functional Programming Library for XSLT)[https://fxsl.sourceforge.net/]
-- (Text Alignment Network)[https://textalign.net/]
+- [FXSL -- the Functional Programming Library for XSLT](https://fxsl.sourceforge.net/)
+- [Text Alignment Network](https://textalign.net/)
 
 Provided with current links, we will gladly and gratefully add to this list.
 
