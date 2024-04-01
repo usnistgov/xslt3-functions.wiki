@@ -21,9 +21,9 @@ A somewhat different result comes back from `(@attr,'value') => string-join('_')
 
 ## Positional filter on sequence for fallback logic
 
-`(path,'fallback')[1]` selects the first node selected by `path`, or the string `'fallback'` when the path `path` fails.
+`(path/to/node,'fallback')[1]` selects the first node selected by `path/to/node`, or the string `'fallback'` when the path `path/to/node` fails.
 
-This is because `($seq1,seq2)[1]` returns the first item in `$seq1`, or in `$seq2` only when `$seq1` is empty.
+This is because `($seq1,seq2)[1]` returns the first item in `$seq1`, or in `$seq2` only when `$seq1` is empty. Because XPath sequences do not contain sequences, two sequences in a sequence are evaluated as a single sequence of all their members in the given order, including the duplicates if values or nodes are given in both. Since XPath 3.1 we also have arrays - not the same!
 
 So `(@att,'value')[1]` returns `@att` when such a node is available (in the evaluation context), `'value'` (a string) when not.
 
