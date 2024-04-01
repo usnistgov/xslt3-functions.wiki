@@ -9,13 +9,13 @@ For reference:
 
 XPath doesn't have a simple (`if ... then`), only an `if ... then ... else` - but it often doesn't need one.
 
-Consider  `@attr/'value'`, which returns a string ("value") only when an attribute `@attr` is found, as the last step is not evaluated without any evaluation context. This is effectively the same as `if (exists(@attr)) then 'value' else ()`, returning the string or the empty sequence.
+Consider  `@attr/'value'`, which returns a string ("value") only when an attribute `@attr` is found, as the last step is not evaluated without any context. This is effectively the same as `if (exists(@attr)) then 'value' else ()`, returning the string or the empty sequence.
 
 This works because the last step of a path does not have to return a node. Sequences of any type of data object including strings can be produced by a path. Since values cannot provide evaluation context for subsequent steps, they must be at the end of the path.
 
-## Path expression contraction
+## Evaluation in path step context
 
-Similarly, `if (exists(@attr)) then concat(@attr,'_value') else ()` can be contracted to `@attr/concat(.,'_value')` or `@attr/(. || '_value')` using the string concatenation operator `||`.
+Similarly, `if (exists(@attr)) then concat(@attr,'_value') else ()` can be rewritten as `@attr/concat(.,'_value')` or `@attr/(. || '_value')` using the string concatenation operator `||`.
 
 A somewhat different result comes back from `(@attr,'value') => string-join('_')`. This expression returns plain `'value'` if no `@attr` is available.
 
@@ -23,15 +23,15 @@ A somewhat different result comes back from `(@attr,'value') => string-join('_')
 
 Another application of this principle is to chain function calls that return nodes --
 
-`path/to/node/x:jump(.)/targeted/@attribute` trusts that x:jump() returns nodes, which serve as context for evaluating the remaining steps `targeted/@attribute` (potentially in a remote document or bound variable).
+`path/to/node/x:jump(.)/targeted/@attr` trusts that (the function) `x:jump()` returns nodes, which serve as context for evaluating the remaining steps `targeted/@attr`, short for `child::targeted/attribute::attr` (potentially in a remote document or bound variable).
 
-This kind of application is a good reason to use type declarations when defining functions such as `x:jump`, as the compiler will help ensure the soundness of these expressions.
+This kind of application is a good reason to use type declarations when defining functions such as `x:jump()`, as the compiler will help ensure the soundness of these expressions.
 
 ## Positional filter on sequence for fallback logic
 
-`(path/to/node,'fallback')[1]` selects the first node selected by `path/to/node`, or the string `'fallback'` when the path `path/to/node` fails.
+`(path/to/node,'fallback')[1]` selects the first node selected by `path/to/node`, or the string `'fallback'` when the path `path/to/node` fails. The `()` produces a sequence, on which the positional predicate operates as a numeric (1-based) index.
 
-This is because `($seq1,seq2)[1]` returns the first item in `$seq1`, or in `$seq2` only when `$seq1` is empty. Because XPath sequences do not contain sequences, two sequences in a sequence are evaluated as a single sequence of all their members in the given order, including the duplicates if values or nodes are given in both. Since XPath 3.1 we also have arrays - not the same!
+This is because `($seq1,seq2)[1]` returns the first item in `$seq1`, or in `$seq2` only when `$seq1` is empty. Because XPath sequences do not contain sequences, two sequences insequence are evaluated as a single sequence of all their members in the given order, including the duplicates if values or nodes are given in both. Thus, `((a, 'b', $c), (d, 'efg'), b)` is `(a, b, $c, d, 'efg', b)`. Since XPath 3.1 we also have arrays - not the same!
 
 So `(@att,'value')[1]` returns `@att` when such a node is available (in the evaluation context), `'value'` (a string) when not.
 
