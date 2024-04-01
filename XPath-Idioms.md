@@ -61,12 +61,35 @@ For example, if `$stamping` is bound to a Boolean value, `current-date()[$stampi
 
 ## Workarounds for XPath gotchas
 
-### `//` operator bah
+### `//` operator confusion
 
 As defined in XPath, the `//` operator doesn't always work the way it is expected, reaching descendant nodes. For example, `//e[1]` in XPath does not return a single `e` element except in documents where `e` elements appear only in one place.
 
 If confused about this, consider using the descendant axis instead: `/descendant::e[1]`.
 
 The difference is a little easier to see if `//e` is expanded into an equivalent expression: `/descendant-or-self::*/child::e[last()]`. From this variant it can be seen that the filter expression `[1]` (equivalent to `[position() eq 1]`) operates not on the collection of `e` elements in the document as a whole, but rather on each set of *child* `e` elements, as appearing in their parents. Accordingly the expression returns as many `e` elements as there are *parents* of `e` elements in the document, each parent then bringing back its `child::e[1]`.
+
+### flip side of this
+
+When a positional predicate is nowhere to be found, `//` and `descendant::` are for practical uses the same.
+
+If the question is why do we have both, the answer is a little deep....
+
+## Learning long syntax
+
+Even in XPath 3.1 the following is mostly true:
+
+- `.` can be expanded to `self::node()` or `self::item()`
+- `..` can be expanded to `parent::node()`
+- `//x` can be expanded to `descendant-or-self::node()/child::x`
+= `@` can be expanded to `attribute::`
+- An XPath step with no explicit axis assumes a `child::` axis
+
+### examples
+
+- `@boo` = `attribute::boo`
+- `boo/@hoo` = `child::boo/attribute::hoo`
+- `following-sibling::henhouse/egg` = `following-sibling::henhouse/child::egg`
+- `.//nodes` = `self::node()/descendant-or-self::node()/child::nodes`
 
 ---
