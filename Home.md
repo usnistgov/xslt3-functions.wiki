@@ -4,7 +4,7 @@ A landing page for the wiki.
 
 Offering libraries and documentation for XSLT (version 3.0), XPath (3.1) and potentially related technologies.
 
-The development strategy for this wiki, as for the repository as a whole, is to grow opportunistically, at need, as opportunity arises.
+The development strategy for this wiki, as for the repository as a whole, is to grow opportunistically, at need.
 
 Nothing here is likely to be complete, except provisionally. Cross-checking is in order.
 
