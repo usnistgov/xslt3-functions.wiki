@@ -35,6 +35,7 @@ XPath 1.0 did not have any of these operators:
 - `!` - mapping operator (sequence items)
 - `=>` ('arrow operator') - applies functions to sequences
 - `?` lookup operator for maps and arrays
+- range operator - `1 to 20` returns `(1,2,3 ... 20)`
 
 ### Type-safe comparisons
 
